@@ -47,6 +47,13 @@ Rather than fail silently, if an invalid directory is specified (either due to p
 
 All model wiring **must** happen in a single call to `models()`. This is due to the fact models are registered with Waterline, and Waterline cannot be initialized twice (per instance).
 
-If you're planning using the model routes exposed by Oryx, then you need to ensure that your call to `models()` happens before your call to `routes()`. They need to be loaded before `routes()` simply due to the fact `routes()` is what exposes the APIs on models. However unlike `models()`, `routes()` can be called multiple times - so as long as it is called at least once after `models()` every should function correctly. 
+If you're planning on using model-generated routes exposed by Oryx, then you need to ensure that you are calling the `routes` method **after** your call to `models`. This is because `routes` is the place which defines your API, and your models are attached to each of your API versions. Once models have been loaded, they're surfaced on the Oryx instance via `oryx.models`. This is also the only way to interact with your models if you haven't exposed them on a loaded API.
 
-Once models have been loaded, they're surfaced on the Oryx instance via `oryx.models`.
+If you don't have any routes, but you wish to expose your models, you can simply create an API stub and [tell Oryx to load it](https://github.com/zackehh/oryx/wiki/Initializing-Routes). This file does not have to contain anything more than the following:
+
+```javascript
+var express = require('express');
+var router = express.Router();
+
+module.exports = router;
+```
